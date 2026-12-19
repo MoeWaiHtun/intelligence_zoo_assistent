@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if isEdit %}Edit{% else %}Add{% endif %} {{ info.label }} · Yangon Zoo Admin</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  {% set icons = {
+    'animals': '◉',
+    'kid_learning_modules': '✳',
+    'users': '♙',
+    'visited_animals': '⌖',
+    'recognition_logs': '◈',
+    'chat_logs': '☷'
+  } %}
+  <div class="portal-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/admin/animals">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span><strong>Yangon Zoo</strong><small>ADMIN PORTAL</small></span>
+      </a>
+      <div class="nav-caption">DATABASE</div>
+      <nav class="table-nav" aria-label="Database tables">
+        {% for table in tables %}
+          <a class="nav-link {% if table.name == info.name %}active{% endif %}" href="/admin/{{ table.name }}">
+            <span class="nav-icon" aria-hidden="true">{{ icons.get(table.name, '▤') }}</span>
+            <span class="nav-label">{{ table.label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span><strong>Local database</strong><small>yangon_zoo.db</small></span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="/admin/{{ info.name }}">{{ info.label }}</a><span class="crumb-separator">/</span><strong>{% if isEdit %}Edit record{% else %}New record{% endif %}</strong></div>
+        <span class="local-badge"><span class="status-dot"></span> Local admin</span>
+      </header>
+
+      <section class="page-content form-page">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">{{ info.label.upper() }}</p>
+            <h1>{% if isEdit %}Edit record{% else %}Add a record{% endif %}</h1>
+            <p class="page-description">{% if isEdit %}Update record #{{ record[info.primaryKey] }}.{% else %}Create a new {{ info.label.lower() }} record.{% endif %}</p>
+          </div>
+          <a class="button button-secondary" href="/admin/{{ info.name }}">← Back to records</a>
+        </div>
+
+        {% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+
+        <form class="record-form" method="post" action="{% if isEdit %}/admin/{{ info.name }}/{{ record[info.primaryKey] }}{% else %}/admin/{{ info.name }}{% endif %}">
+          <div class="form-intro">
+            <span class="form-intro-icon" aria-hidden="true">{% if isEdit %}✎{% else %}＋{% endif %}</span>
+            <div><h2>{{ info.label }} details</h2><p>Fields marked required must have a value.</p></div>
+          </div>
+
+          <div class="form-grid">
+            {% for column in info.columns %}
+              {% set isPrimary = (column.pk == 1) %}
+              {% set fk_matches = info.foreignKeys | selectattr('from', 'equalto', column.name) | list %}
+              {% set foreignKey = fk_matches[0] if fk_matches else none %}
+              {% set isBoolean = is_boolean_field(column) %}
+              {% set isDate = is_date_field(column) %}
+              {% set isNumber = is_integer_or_number(column) %}
+              {% set isDecimal = is_decimal_number(column) %}
+              {% set isLongText = is_long_text_field(column) %}
+              {% set currentValue = getFieldValue(record.get(column.name), column) %}
+              {% set required = (column.notnull == 1 and column.dflt_value is none and not isPrimary) %}
+              {% set label = format_title_label(column.name) %}
+
+              <div class="field {% if isLongText %}field-wide{% endif %}">
+                <label for="field-{{ column.name }}">{{ label }}{% if required %}<span class="required-mark"> *</span>{% endif %}</label>
+                {% if foreignKey %}
+                  <select id="field-{{ column.name }}" name="{{ column.name }}" {% if required %}required{% endif %}>
+                    {% if not required %}<option value="">No related record</option>{% endif %}
+                    {% for option in foreignOptions.get(column.name, []) %}
+                      <option value="{{ option.value }}" {% if currentValue|string == option.value|string %}selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                  </select>
+                  <small>Links this record to {{ foreignKey.table.replace('_', ' ') }}.</small>
+                {% elif isPrimary and isEdit %}
+                  <input id="field-{{ column.name }}" type="text" value="{{ currentValue }}" disabled>
+                  <small>Primary key cannot be changed.</small>
+                {% elif isBoolean %}
+                  <select id="field-{{ column.name }}" name="{{ column.name }}">
+                    <option value="" {% if currentValue == '' %}selected{% endif %}>Not set</option>
+                    <option value="1" {% if currentValue|string == '1' %}selected{% endif %}>Yes</option>
+                    <option value="0" {% if currentValue|string == '0' %}selected{% endif %}>No</option>
+                  </select>
+                {% elif isLongText %}
+                  <textarea id="field-{{ column.name }}" name="{{ column.name }}" rows="4" {% if required %}required{% endif %}>{{ currentValue }}</textarea>
+                {% else %}
+                  <input
+                    id="field-{{ column.name }}"
+                    name="{{ column.name }}"
+                    type="{% if column.name == 'password' %}password{% elif isDate %}datetime-local{% elif isNumber %}number{% else %}text{% endif %}"
+                    value="{% if column.name == 'password' %}{% else %}{{ currentValue }}{% endif %}"
+                    {% if isDate %}step="1"{% endif %}
+                    {% if isDecimal %}step="any"{% endif %}
+                    {% if required and not (column.name == 'password' and isEdit) %}required{% endif %}
+                    {% if isPrimary and not isEdit %}placeholder="Auto-generated"{% endif %}
+                    {% if column.name == 'password' and isEdit %}autocomplete="new-password" placeholder="Leave-blank-to-keep-current-password"{% endif %}>
+                  {% if column.name == 'password' %}<small>Stored password is never displayed. Leave blank when editing to keep the current value.</small>{% endif %}
+                {% endif %}
+                <span class="field-meta">{{ column.type or 'Value' }}{% if column.notnull %} · required in database{% else %} · optional{% endif %}</span>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <a class="button button-secondary" href="/admin/{{ info.name }}">Cancel</a>
+            <button class="button button-primary" type="submit">{% if isEdit %}Save changes{% else %}Create record{% endif %}</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>

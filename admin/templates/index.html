@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ info.label }} · Yangon Zoo Admin</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  {% set icons = {
+    'animals': '◉',
+    'kid_learning_modules': '✳',
+    'users': '♙',
+    'visited_animals': '⌖',
+    'recognition_logs': '◈',
+    'chat_logs': '☷'
+  } %}
+  <div class="portal-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/admin/animals">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span><strong>Yangon Zoo</strong><small>ADMIN PORTAL</small></span>
+      </a>
+      <div class="nav-caption">DATABASE</div>
+      <nav class="table-nav" aria-label="Database tables">
+        {% for table in tables %}
+          <a class="nav-link {% if table.name == info.name %}active{% endif %}" href="/admin/{{ table.name }}">
+            <span class="nav-icon" aria-hidden="true">{{ icons.get(table.name, '▤') }}</span>
+            <span class="nav-label">{{ table.label }}</span>
+            <span class="nav-count">{{ counts[table.name] }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span><strong>Local database</strong><small>yangon_zoo.db</small></span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Database</span><span class="crumb-separator">/</span><strong>{{ info.label }}</strong></div>
+        <span class="local-badge"><span class="status-dot"></span> Local admin</span>
+      </header>
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">DATABASE MANAGEMENT</p>
+            <h1>{{ info.label }}</h1>
+            <p class="page-description">{{ info.description }}</p>
+          </div>
+          <a class="button button-primary" href="/admin/{{ info.name }}/new">
+            <span aria-hidden="true">＋</span> Add record
+          </a>
+        </div>
+
+        {% if notice %}
+          <div class="notice notice-success" role="status">
+            <span aria-hidden="true">✓</span>
+            {% if notice == 'created' %}Record added.{% elif notice == 'updated' %}Record updated.{% elif notice == 'deleted' %}Record deleted.{% else %}Changes saved.{% endif %}
+          </div>
+        {% endif %}
+        {% if error %}
+          <div class="notice notice-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="summary-row">
+          <article class="summary-card">
+            <span class="summary-icon green" aria-hidden="true">▤</span>
+            <div><span class="summary-label">Records in this table</span><strong>{{ total }}</strong></div>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon gold" aria-hidden="true">▦</span>
+            <div><span class="summary-label">Database tables</span><strong>{{ tables|length }}</strong></div>
+          </article>
+          <article class="summary-card summary-card-wide">
+            <span class="summary-icon pale" aria-hidden="true">⌁</span>
+            <div><span class="summary-label">Database file</span><strong class="database-name">yangon_zoo.db</strong></div>
+          </article>
+        </div>
+
+        <section class="records-panel">
+          <div class="panel-toolbar">
+            <div>
+              <h2>{% if info.name == 'animals' %}Animal collection{% else %}{{ info.label }} records{% endif %}</h2>
+              <p>{% if total %}Showing {{ ((page - 1) * pageSize + 1) }}–{{ [page * pageSize, total]|min }} of {{ total }}{% else %}No records found{% endif %}</p>
+            </div>
+            <form class="search-form" method="get" action="/admin/{{ info.name }}">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="q" value="{{ search }}" placeholder="Search records..." aria-label="Search records">
+              </label>
+              <button class="button button-secondary" type="submit">Search</button>
+            </form>
+          </div>
+
+          {% if rows|length == 0 %}
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">▤</span>
+              <h3>{% if search %}No matching records{% else %}This table is empty{% endif %}</h3>
+              <p>{% if search %}Try a different search term.{% else %}Add a record to get started.{% endif %}</p>
+              {% if not search %}<a class="button button-primary" href="/admin/{{ info.name }}/new">Add record</a>{% endif %}
+            </div>
+          {% elif info.name == 'animals' %}
+            <div class="animal-grid">
+              {% for row in rows %}
+                <article class="animal-card">
+                  <div class="animal-image-wrap">
+                    {% if row.image_url %}
+                      <img class="animal-image" src="{{ row.image_url }}" alt="{{ row.name_en }}" loading="lazy">
+                    {% else %}
+                      <div class="image-placeholder" aria-hidden="true">◉</div>
+                    {% endif %}
+                    {% if row.is_rare %}<span class="rare-badge">Rare</span>{% endif %}
+                  </div>
+                  <div class="animal-card-body">
+                    <div class="animal-title-row">
+                      <div>
+                        <h3>{{ row.name_en }}{% if row.name_mm %} <span class="myanmar-name">({{ row.name_mm }})</span>{% endif %}</h3>
+                        <p class="scientific-name">{{ row.scientific_name or row.species_en or 'Species not set' }}</p>
+                      </div>
+                      <span class="id-tag">#{{ row.id }}</span>
+                    </div>
+                    <div class="tag-row">
+                      {% if row.diet_type %}<span class="tag">{{ row.diet_type }}</span>{% endif %}
+                      {% if row.conservation_en %}<span class="tag tag-muted">{{ row.conservation_en }}</span>{% endif %}
+                    </div>
+                    <p class="detail-line"><strong>Diet:</strong> {{ row.diet_en or 'Not set' }}</p>
+                    <p class="detail-line"><strong>Habitat:</strong> {{ row.habitat_en or 'Not set' }}</p>
+                    <div class="animal-card-footer">
+                      <span class="category-label">{{ row.category or 'Uncategorized' }}</span>
+                      <div class="row-actions">
+                        <a class="button button-small button-secondary" href="/admin/animals/{{ row.id }}/edit">Edit</a>
+                        <form method="post" action="/admin/animals/{{ row.id }}/delete" data-confirm="Delete {{ row.name_en }}? Related records may prevent deletion.">
+                          <button class="button button-small button-danger" type="submit">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr>
+                  {% for column in info.columns %}
+                    <th scope="col">{% if column.name == 'id' %}ID{% else %}{{ column.name.replace('_', ' ') }}{% endif %}</th>
+                  {% endfor %}
+                  <th scope="col" class="actions-heading">Actions</th>
+                </tr></thead>
+                <tbody>
+                  {% for row in rows %}
+                    <tr>
+                      {% for column in info.columns %}
+                        {% set rel_label = row.get(column.name ~ '_label') %}
+                        {% set formatted = formatValue(row.get(column.name), column) %}
+                        <td class="{% if column.name == 'id' %}id-cell{% endif %}">
+                          {% if rel_label and row.get(column.name) is not none %}
+                            <span class="relation-value">{{ rel_label }} (#{{ row.get(column.name) }})</span>
+                          {% else %}
+                            <span class="cell-value" title="{{ formatted }}">{{ formatted }}</span>
+                          {% endif %}
+                        </td>
+                      {% endfor %}
+                      <td><div class="row-actions">
+                        <a class="button button-small button-secondary" href="/admin/{{ info.name }}/{{ row[info.primaryKey] }}/edit">Edit</a>
+                        <form method="post" action="/admin/{{ info.name }}/{{ row[info.primaryKey] }}/delete" data-confirm="Permanently delete record #{{ row[info.primaryKey] }}?">
+                          <button class="button button-small button-danger" type="submit">Delete</button>
+                        </form>
+                      </div></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          {% if pageCount > 1 %}
+            <nav class="pagination" aria-label="Records pages">
+              {% if page > 1 %}<a class="button button-secondary" href="/admin/{{ info.name }}?page={{ page - 1 }}&amp;q={{ search|url_quote }}">← Previous</a>{% else %}<span></span>{% endif %}
+              <span>Page <strong>{{ page }}</strong> of {{ pageCount }}</span>
+              {% if page < pageCount %}<a class="button button-secondary" href="/admin/{{ info.name }}?page={{ page + 1 }}&amp;q={{ search|url_quote }}">Next →</a>{% else %}<span></span>{% endif %}
+            </nav>
+          {% endif %}
+        </section>
+        <footer class="content-footer">Changes are saved directly to <strong>yangon_zoo.db</strong>. Keep this portal on your own computer.</footer>
+      </section>
+    </main>
+  </div>
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>
