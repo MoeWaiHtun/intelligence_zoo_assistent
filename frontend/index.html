@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZooSafari Yangon — Plan Your Visit</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#f5f7f2",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf2ea",
+            "surface-container": "#e6ede3",
+            "surface-container-high": "#dce6da",
+            "primary": "#183f31",
+            "primary-container": "#2b6048",
+            "primary-fixed": "#d9e9dc",
+            "on-primary": "#ffffff",
+            "on-primary-fixed": "#143326",
+            "secondary": "#976b2f",
+            "secondary-container": "#ead6aa",
+            "secondary-fixed": "#f3e8ce",
+            "on-secondary-container": "#493316",
+            "on-secondary-fixed": "#302412",
+            "tertiary-container": "#795043",
+            "tertiary-fixed": "#efdfd8",
+            "on-surface": "#202820",
+            "on-surface-variant": "#526054",
+            "outline": "#727d70",
+            "outline-variant": "#d5dfd3"
+          },
+          fontFamily: {
+            display: ["DM Sans", "Noto Sans Myanmar", "sans-serif"],
+            sans: ["DM Sans", "Noto Sans Myanmar", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="home" class="bg-surface font-sans text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+
+  <svg class="svg-definitions" aria-hidden="true" focusable="false">
+    <symbol id="momo-elephant" viewBox="0 0 100 100">
+      <ellipse cx="22" cy="48" rx="18" ry="24" fill="#789981" />
+      <ellipse cx="78" cy="48" rx="18" ry="24" fill="#789981" />
+      <ellipse cx="22" cy="49" rx="10" ry="15" fill="#D9A49A" />
+      <ellipse cx="78" cy="49" rx="10" ry="15" fill="#D9A49A" />
+      <path d="M26 39C26 22 37 13 50 13C65 13 75 24 75 41V57C75 69 66 77 54 77H46C34 77 26 68 26 57V39Z" fill="#A9C3AC" />
+      <path d="M36 42C36 38 39 35 43 35C47 35 49 38 49 42" stroke="#173D30" stroke-width="3" stroke-linecap="round" />
+      <path d="M52 42C52 38 55 35 59 35C63 35 65 38 65 42" stroke="#173D30" stroke-width="3" stroke-linecap="round" />
+      <path d="M43 57C45 60 48 61 51 61C54 61 57 60 59 57" stroke="#55785F" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M50 54C50 66 43 69 45 78C46 84 54 86 59 81" stroke="#789981" stroke-width="10" stroke-linecap="round" />
+      <path d="M31 59C31 66 35 70 40 71" stroke="#FFF9E8" stroke-width="5" stroke-linecap="round" />
+      <path d="M69 59C69 66 65 70 60 71" stroke="#FFF9E8" stroke-width="5" stroke-linecap="round" />
+      <circle cx="40" cy="43" r="1.5" fill="#173D30" />
+      <circle cx="58" cy="43" r="1.5" fill="#173D30" />
+    </symbol>
+  </svg>
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 w-full z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="h-16 sm:h-20 flex items-center justify-between gap-3">
+
+        <!-- Left: Mobile Side Nav Toggle + Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <button id="mobileSideNavOpenBtn" type="button" aria-label="Open Navigation Menu"
+            class="xl:hidden w-10 h-10 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary flex items-center justify-center border border-outline-variant/50 transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+
+          <a href="index.html" id="navHomeBrand" class="flex items-center gap-3 shrink-0 group">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-primary flex items-center justify-center text-primary-fixed shadow-sm group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-[22px]">forest</span>
+            </div>
+            <div>
+              <span class="font-display font-bold text-lg sm:text-xl text-primary tracking-tight block leading-none">
+                ZooSafari <span class="text-secondary">Yangon</span>
+              </span>
+              <span class="text-[11px] font-medium text-outline uppercase tracking-wider hidden sm:block mt-1">
+                Est. 1906 • Wildlife & Visitor Guide
+              </span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center: Home / About Us / Contact -->
+        <nav aria-label="Main navigation" class="site-page-nav hidden xl:flex items-center gap-1.5 p-1 rounded-full bg-surface-container-low border border-outline-variant/40">
+          <a href="index.html" class="top-nav-link active px-5 py-2 rounded-full text-sm font-semibold transition-all">
+            <span data-en="Home" data-mm="ပင်မစာမျက်နှာ">Home</span>
+          </a>
+          <a href="route.html" class="top-nav-link px-5 py-2 rounded-full text-sm font-semibold transition-all">
+            <span data-en="Plan a Route" data-mm="လမ်းကြောင်းရှာရန်">Plan a Route</span>
+          </a>
+          <a href="#visitorServices" class="top-nav-link px-5 py-2 rounded-full text-sm font-semibold transition-all">
+            <span data-en="Visitor Services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများ">Visitor Services</span>
+          </a>
+          <a href="index.html#aboutSection" class="top-nav-link px-5 py-2 rounded-full text-sm font-semibold transition-all">
+            <span data-en="About" data-mm="အကြောင်း">About</span>
+          </a>
+        </nav>
+
+        <!-- Right: Visited History & Language Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openHistorySheetBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed text-primary border border-outline-variant/50 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            data-en-title="Visited History" data-mm-title="လည်ပတ်မှတ်တမ်း" title="Visited History">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span class="hidden sm:inline" data-en="History" data-mm="လည်ပတ်မှတ်တမ်း">History</span>
+            <span id="visitedCountBadge" class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary text-[11px]">0</span>
+          </button>
+
+          <div id="languageSwitcher" class="language-switcher relative">
+            <button id="langToggle" type="button" aria-label="Select language" aria-expanded="false" aria-controls="languageOptions"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary hover:bg-primary-container text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+              <img id="languageCurrentFlag" class="language-flag" src="assets/Flag_of_the_United_States.svg.webp" alt="" aria-hidden="true" />
+              <span id="languageCurrentLabel">English</span>
+              <span class="material-symbols-outlined language-chevron" aria-hidden="true">expand_more</span>
+            </button>
+            <div id="languageOptions" class="language-options hidden" role="group" aria-label="Language options">
+              <button type="button" class="language-option" data-language="en" aria-pressed="true">
+                <img class="language-flag" src="assets/Flag_of_the_United_States.svg.webp" alt="" aria-hidden="true" /><span data-en="English" data-mm="အင်္ဂလိပ်">English</span>
+              </button>
+              <button type="button" class="language-option" data-language="mm" aria-pressed="false">
+                <img class="language-flag" src="assets/Flag_of_Myanmar.svg.webp" alt="" aria-hidden="true" /><span data-en="Myanmar" data-mm="မြန်မာ">Myanmar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDE DRAWER -->
+  <div id="mobileSideNavBackdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="mobileSideNavDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-surface-container-lowest/95 backdrop-blur-xl border-r border-outline-variant/60 shadow-2xl -translate-x-full transition-transform duration-300 flex flex-col justify-between p-5">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-primary text-primary-fixed flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">forest</span>
+          </div>
+          <span class="font-display font-bold text-base text-primary">ZooSafari Yangon</span>
+        </div>
+        <button id="mobileSideNavCloseBtn" type="button" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed text-on-surface flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <a href="index.html" class="side-nav-link w-full px-4 py-3 rounded-2xl text-left text-sm font-bold flex items-center gap-3 bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          <span data-en="Home" data-mm="ပင်မစာမျက်နှာ">Home</span>
+        </a>
+        <a href="route.html" class="side-nav-link w-full px-4 py-3 rounded-2xl text-left text-sm font-bold flex items-center gap-3 text-on-surface hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
+          <span data-en="Plan a Route" data-mm="လမ်းကြောင်းရှာရန်">Plan a Route</span>
+        </a>
+        <a href="#visitorServices" class="side-nav-link w-full px-4 py-3 rounded-2xl text-left text-sm font-bold flex items-center gap-3 text-on-surface hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+          <span data-en="Visitor Services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများ">Visitor Services</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/40 text-xs text-on-surface-variant">
+      <div class="font-bold text-primary mb-1 flex items-center gap-2">
+        <svg class="momo-elephant-art momo-elephant-art-small" aria-hidden="true"><use href="#momo-elephant"></use></svg>
+        <span>Safari Buddy MoMo</span>
+      </div>
+      <span data-en="Tap floating MoMo in the bottom-right corner to chat anytime!" data-mm="ညာဘက်အောက်ထောင့်ရှိ မိုမိုကို နှိပ်၍ အချိန်မရွေး မေးမြန်းနိုင်ပါသည်။">Tap floating MoMo in the bottom-right corner to chat anytime!</span>
+    </div>
+  </aside>
+
+  <!-- MAIN HOME PAGE CONTENT -->
+  <main id="homeSection" class="px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Landing page wildlife carousel -->
+    <section id="welcomeHero" class="relative overflow-hidden">
+      <div id="heroCarousel" class="hero-carousel" role="region" aria-roledescription="carousel" aria-label="Yangon Zoo wildlife highlights">
+        <div class="hero-slide is-active" data-hero-slide aria-hidden="false">
+          <img src="assets/hero-elephants.jpg" alt="Elephant standing in a sunny grassland" fetchpriority="high" />
+        </div>
+        <div class="hero-slide" data-hero-slide aria-hidden="true">
+          <img src="assets/hero-giraffes.jpg" alt="Giraffes and zebras in a green habitat" loading="lazy" />
+        </div>
+        <div class="hero-slide" data-hero-slide aria-hidden="true">
+          <img src="assets/hero-tiger.jpg" alt="Close view of a tiger" loading="lazy" />
+        </div>
+      </div>
+      <div class="hero-image-shade" aria-hidden="true"></div>
+      <div class="welcome-hero-content">
+        <div class="welcome-hero-copy">
+          <span class="hero-kicker">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">park</span>
+            <span data-en="Historical Sanctuary • Established 1906" data-mm="သမိုင်းဝင် တိရစ္ဆာန်ဥယျာဉ် • စတင်တည်ထောင်မှု ၁၉၀၆">Historical Sanctuary • Established 1906</span>
+          </span>
+          <h1 data-en="A wild day awaits in Yangon." data-mm="ရန်ကုန်တွင် တောရိုင်းစွန့်စားခန်း စောင့်ကြိုနေပါသည်။">A wild day awaits in Yangon.</h1>
+          <p class="hero-burmese">ရန်ကုန်တိရစ္ဆာန်ဥယျာဉ်မှ ကြိုဆိုပါသည်</p>
+          <p data-en="Meet amazing animals, explore leafy trails, and make memories at Yangon Zoological Gardens."
+            data-mm="ထူးခြားသော တိရစ္ဆာန်များနှင့် တွေ့ဆုံပြီး သစ်ပင်ရိပ်လမ်းများကို လေ့လာကာ ရန်ကုန်တိရစ္ဆာန်ဥယျာဉ်တွင် အမှတ်တရများ ဖန်တီးလိုက်ပါ။">
+            Meet amazing animals, explore leafy trails, and make memories at Yangon Zoological Gardens.
+          </p>
+          <div class="hero-actions">
+            <a href="route.html" class="hero-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">route</span>
+              <span data-en="Plan your route" data-mm="လမ်းကြောင်းစီစဉ်ရန်">Plan your route</span>
+            </a>
+            <a href="#visitorServices" class="hero-action-secondary">
+              <span data-en="Explore visitor services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများကို လေ့လာရန်">Explore visitor services</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-carousel-controls">
+        <button type="button" class="hero-carousel-arrow" data-hero-previous aria-label="Previous slide">
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </button>
+        <div class="hero-carousel-dots" aria-label="Choose a slide">
+          <button type="button" class="hero-carousel-dot is-active" data-hero-dot aria-label="Show slide 1" aria-current="true"></button>
+          <button type="button" class="hero-carousel-dot" data-hero-dot aria-label="Show slide 2" aria-current="false"></button>
+          <button type="button" class="hero-carousel-dot" data-hero-dot aria-label="Show slide 3" aria-current="false"></button>
+        </div>
+        <button type="button" class="hero-carousel-arrow" data-hero-next aria-label="Next slide">
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- EXPEDITION ROUTE FINDER -->
+    <div id="mapTab" class="tab-panel active route-panel">
+      <section class="max-w-3xl mx-auto">
+        <div id="routeFinderCard" class="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-primary text-primary-fixed flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]">explore</span>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-lg text-primary leading-tight" data-en="Expedition Route Finder" data-mm="Expedition Route Finder (လမ်းကြောင်းရှာရန်)">Expedition Route Finder</h2>
+                <p class="text-xs text-outline" data-en="Select start & destination, then tap Find Path" data-mm="စတင်ရာနှင့် သွားမည့်နေရာရွေးပြီး Find Path နှိပ်ပါ">Select start & destination, then tap Find Path</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="space-y-3" onsubmit="event.preventDefault();">
+            <div class="space-y-1.5 relative" id="startSearchWrapper">
+              <label class="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5" for="startNodeSearch">
+                <span class="material-symbols-outlined text-secondary text-[18px]">trip_origin</span>
+                <span data-en="Start Expedition From" data-mm="စတင်ထွက်ခွာမည့်နေရာ">Start Expedition From</span>
+              </label>
+              <div class="relative">
+                <input type="text" id="startNodeSearch" autocomplete="off"
+                  data-en-placeholder="Search gate, facility, or animal..."
+                  data-mm-placeholder="ဂိတ်၊ ဝန်ဆောင်မှု သို့မဟုတ် တိရစ္ဆာန် ရှာပါ..."
+                  placeholder="Search gate, facility, or animal..."
+                  class="w-full pl-4 pr-16 py-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-sm font-medium text-on-surface focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all" />
+                <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  <button type="button" id="clearStartSearch" class="hidden p-1 text-outline hover:text-primary rounded-full cursor-pointer" title="Clear">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                  </button>
+                  <span class="material-symbols-outlined text-outline text-[20px] pointer-events-none">search</span>
+                </div>
+              </div>
+              <select id="startNodeSelect" class="hidden"></select>
+              <div id="startDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-surface-container-lowest rounded-xl border border-outline-variant/70 shadow-xl overflow-hidden max-h-72 overflow-y-auto"></div>
+            </div>
+
+            <div class="flex justify-center -my-1">
+              <button type="button" onclick="swapLocations()"
+                data-en-title="Swap Locations" data-mm-title="စတင်ရာနှင့် သွားမည့်နေရာ လဲရန်" title="Swap Locations"
+                class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-secondary-fixed text-primary flex items-center justify-center transition-colors border border-outline-variant/40 cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">swap_vert</span>
+              </button>
+            </div>
+
+            <div class="space-y-1.5 relative" id="destSearchWrapper">
+              <label class="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5" for="destNodeSearch">
+                <span class="material-symbols-outlined text-tertiary-container text-[18px]">location_on</span>
+                <span data-en="Trek Destination" data-mm="သွားရောက်လိုသည့်နေရာ">Trek Destination</span>
+              </label>
+              <div class="relative">
+                <input type="text" id="destNodeSearch" autocomplete="off"
+                  data-en-placeholder="Type animal or zone (e.g. Elephant, Tiger)..."
+                  data-mm-placeholder="တိရစ္ဆာန် သို့မဟုတ် ပြကွက်အမည် ရိုက်ပါ (ဥပမာ - ဆင်၊ ကျား)..."
+                  placeholder="Type animal or zone (e.g. Elephant, Tiger)..."
+                  class="w-full pl-4 pr-16 py-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-sm font-medium text-on-surface focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all" />
+                <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  <button type="button" id="clearDestSearch" class="hidden p-1 text-outline hover:text-primary rounded-full cursor-pointer" title="Clear">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                  </button>
+                  <span class="material-symbols-outlined text-outline text-[20px] pointer-events-none">search</span>
+                </div>
+              </div>
+              <select id="destNodeSelect" class="hidden"></select>
+              <div id="destDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-surface-container-lowest rounded-xl border border-outline-variant/70 shadow-xl overflow-hidden max-h-72 overflow-y-auto"></div>
+            </div>
+
+            <!-- Wheelchair / Stroller Accessible Path Toggle -->
+            <label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+              <span class="flex items-center gap-2 text-sm font-medium text-on-surface">
+                <span class="material-symbols-outlined text-secondary text-[20px]">accessible</span>
+                <span data-en="Wheelchair / Stroller Accessible Path" data-mm="ဘီးတပ်ကုလားထိုင် / ကလေးလှည်း လမ်းကြောင်း">ဘီးတပ်ကုလားထိုင် / ကလေးလှည်း လမ်းကြောင်း</span>
+              </span>
+              <input id="accessibleOnly" type="checkbox" class="w-4 h-4 rounded accent-primary cursor-pointer" />
+            </label>
+
+            <!-- Action Buttons: Find Path + View Map Only -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button id="findRouteBtn" type="button" class="py-3.5 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-display font-bold text-sm sm:text-base shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">directions_walk</span>
+                <span data-en="Find Path" data-mm="Find Path (လမ်းရှာမည်)">Find Path</span>
+              </button>
+
+              <button id="viewMapOnlyBtn" type="button" class="py-3.5 px-5 rounded-full bg-secondary-container hover:brightness-95 text-on-secondary-container font-display font-bold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">map</span>
+                <span data-en="View Map" data-mm="မြေပုံ (Map ကြည့်ရန်)">မြေပုံ</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- HOME INTERACTIVE DISCOVERY HUB -->
+    <section id="visitorServices" class="rounded-3xl bg-surface-container-lowest border border-outline-variant/50 shadow-sm p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/30 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-secondary"
+            data-en="Visitor Services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများ">Visitor Services</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-primary mt-0.5"
+            data-en="Explore Habitats, AI Lens, Kids QR & Route Help"
+            data-mm="နေထိုင်ရာဒေသ၊ AI Lens၊ Kids QR နှင့် လမ်းညွှန်အကူအညီ">
+            Explore Habitats, AI Lens, Kids QR & Route Help
+          </h2>
+        </div>
+        <p class="text-xs text-on-surface-variant"
+          data-en="Choose a service below to open its tools."
+          data-mm="အောက်ပါ ဝန်ဆောင်မှုတစ်ခုကို ရွေးချယ်ပြီး ၎င်း၏ ကိရိယာများကို ဖွင့်ပါ။">
+          Choose a service below to open its tools.
+        </p>
+      </div>
+
+      <div id="visitorServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-5">
+
+        <!-- 1. Habitats Trigger -->
+        <div class="service-card group rounded-2xl bg-surface-container-low border border-outline-variant/50 p-3.5 sm:p-5 hover:border-primary/40 transition-all">
+          <div class="service-card-meta">
+            <span class="material-symbols-outlined hub-category-icon" aria-hidden="true">pets</span>
+            <span class="hub-category-label">Habitats</span>
+          </div>
+
+          <div class="service-card-body">
+            <div class="space-y-1">
+              <h3 class="font-display font-bold text-sm sm:text-base text-primary leading-snug" data-en="Animal Habitats" data-mm="တိရစ္ဆာန် နေထိုင်ရာဒေသ">Animal Habitats</h3>
+              <p class="text-xs text-on-surface-variant line-clamp-2" data-en="Browse species, diets, and conservation zones." data-mm="တိရစ္ဆာန်များ၏ နေထိုင်ရာနှင့် အစားအစာများကို ကြည့်မယ်။">Browse species, diets, and conservation zones.</p>
+            </div>
+            <button id="openHabitatsSheetBtn" type="button"
+              class="w-full py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pets</span>
+              <span data-en="Open Habitats" data-mm="Habitats ကြည့်မယ်">Open Habitats</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. AI Lens Trigger -->
+        <div class="service-card group rounded-2xl bg-surface-container-low border border-outline-variant/50 p-3.5 sm:p-5 hover:border-primary/40 transition-all">
+          <div class="service-card-meta">
+            <span class="material-symbols-outlined hub-category-icon" aria-hidden="true">photo_camera</span>
+            <span class="hub-category-label">AI Lens</span>
+          </div>
+
+          <div class="service-card-body">
+            <div class="space-y-1">
+              <h3 class="font-display font-bold text-sm sm:text-base text-primary leading-snug" data-en="AI Camera Lens" data-mm="AI ကင်မရာဖြင့် ရှာမယ်">AI Camera Lens</h3>
+              <p class="text-xs text-on-surface-variant line-clamp-2" data-en="Snap or upload a photo to identify animals." data-mm="ဓာတ်ပုံရိုက်/တင်ပြီး မည်သည့်အကောင်မှန်း ခွဲခြားမယ်။">Snap or upload a photo to identify animals.</p>
+            </div>
+            <button id="openAiLensSheetBtn" type="button"
+              class="w-full py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-full bg-secondary-container hover:brightness-95 text-on-secondary-container text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+              <span data-en="Open AI Lens" data-mm="AI Lens ဖွင့်မယ်">Open AI Lens</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Kids QR ("သူ့အကြောင်း သိချင်လား") Trigger -->
+        <div class="service-card group rounded-2xl bg-surface-container-low border border-outline-variant/50 p-3.5 sm:p-5 hover:border-primary/40 transition-all">
+          <div class="service-card-meta">
+            <span class="material-symbols-outlined hub-category-icon" aria-hidden="true">qr_code_2</span>
+            <span class="hub-category-label">Kids QR & Album</span>
+          </div>
+
+          <div class="service-card-body">
+            <div class="space-y-1">
+              <h3 class="font-display font-bold text-sm sm:text-base text-primary leading-snug" data-en="Want to know?" data-mm="သူ့အကြောင်း သိချင်လား?">Want to know?</h3>
+              <p class="text-xs text-on-surface-variant line-clamp-2" data-en="Scan QR, listen to voice story, snap selfie album & win badge!" data-mm="QR Scan လုပ်၊ အသံပုံပြင်နားထောင်၊ ဓာတ်ပုံရိုက်ပြီး Quiz ဖြေမယ်။">Scan QR, listen to voice story, snap selfie album & win badge!</p>
+            </div>
+            <button id="openKidsQrScannerBtn" type="button"
+              class="w-full py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-full bg-tertiary-container hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+              <span data-en="Want to Know?" data-mm="သူ့အကြောင်း သိချင်လား">သူ့အကြောင်း သိချင်လား</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Lost Way Action Trigger -->
+        <div id="lostWayHubCard" class="service-card group rounded-2xl bg-secondary-fixed/50 border-2 border-secondary/35 p-3.5 sm:p-5 hover:border-secondary transition-all">
+          <div class="service-card-meta">
+            <span class="material-symbols-outlined hub-category-icon" aria-hidden="true">explore</span>
+            <span class="hub-category-label">Quick Guide</span>
+          </div>
+
+          <div class="service-card-body">
+            <div class="space-y-1">
+              <h3 class="font-display font-bold text-sm sm:text-base text-primary leading-snug" data-en="Lost Your Way?" data-mm="လမ်းပျောက်နေလား?">လမ်းပျောက်နေလား?</h3>
+              <p class="text-xs text-on-surface-variant line-clamp-2" data-en="Instantly route to the nearest zone or gate from your current spot." data-mm="လက်ရှိနေရာမှ အနီးဆုံး ပြကွက် သို့မဟုတ် ဝင်ပေါက်သို့ လမ်းရှာမယ်။">လက်ရှိနေရာမှ အနီးဆုံး ပြကွက် သို့မဟုတ် ဝင်ပေါက်သို့ လမ်းရှာမယ်။</p>
+            </div>
+            <button id="lostWayActionBtn" type="button" onclick="triggerLostWayAction()"
+              class="w-full py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-full bg-secondary hover:brightness-95 text-white text-xs sm:text-sm font-bold shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">explore_off</span>
+              <span data-en="Lost Your Way?" data-mm="လမ်းပျောက်နေလား?">လမ်းပျောက်နေလား?</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ABOUT US SECTION (#aboutSection) -->
+    <section id="aboutSection" class="about-story-panel" aria-labelledby="aboutTitle">
+      <div class="about-story-copy">
+        <div class="about-story-eyebrow">
+          <span class="material-symbols-outlined" aria-hidden="true">history_edu</span>
+          <span data-en="OUR STORY" data-mm="ကျွန်ုပ်တို့၏ သမိုင်း">OUR STORY</span>
+        </div>
+        <h2 id="aboutTitle" data-en="About Us — Yangon Zoological Gardens" data-mm="ကျွန်ုပ်တို့အကြောင်း — ရန်ကုန်တိရစ္ဆာန်ဥယျာဉ်">
+          About Us — Yangon Zoological Gardens
+        </h2>
+        <p data-en="Established in 1906 beside Kandawgyi Lake, Yangon Zoo spans 58 hectares and cares for wildlife species, conservation programs, and family-friendly educational trails."
+          data-mm="၁၉၀၆ ခုနှစ်တွင် ကန်တော်ကြီးကန်ဘေး၌ တည်ထောင်ခဲ့သော ရန်ကုန်တိရစ္ဆာန်ဥယျာဉ်သည် ဧရိယာ ၅၈ ဟက်တာ ကျယ်ဝန်းပြီး တိရစ္ဆာန်မျိုးစိတ်များ ထိန်းသိမ်းစောင့်ရှောက်ရေးနှင့် ပညာပေးလည်ပတ်မှုများကို ဝန်ဆောင်မှုပေးလျက်ရှိပါသည်။">
+          Established in 1906 beside Kandawgyi Lake, Yangon Zoo spans 58 hectares and cares for wildlife species, conservation programs, and family-friendly educational trails.
+        </p>
+
+        <div class="about-story-facts">
+          <div class="about-story-fact">
+            <span class="about-story-fact-value">1906</span>
+            <span class="about-story-fact-label" data-en="Established" data-mm="တည်ထောင်ခဲ့သည့်နှစ်">Established</span>
+          </div>
+          <div class="about-story-fact">
+            <span class="about-story-fact-value">58 ha</span>
+            <span class="about-story-fact-label" data-en="Zoo grounds" data-mm="တိရစ္ဆာန်ဥယျာဉ် ဧရိယာ">Zoo grounds</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-story-visual">
+        <img src="assets/hero-elephants.jpg" alt="Elephant in a sunlit grassy habitat" />
+        <div class="about-story-caption">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          <span data-en="A wildlife landmark beside Kandawgyi Lake"
+            data-mm="ကန်တော်ကြီးကန်အနီးရှိ တောရိုင်းတိရစ္ဆာန် အထင်ကရနေရာ">
+            A wildlife landmark beside Kandawgyi Lake
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="site-footer-content">
+      <section class="site-footer-column">
+        <h2 data-en="Visitor Information" data-mm="ဧည့်သည်အချက်အလက်များ">Visitor Information</h2>
+        <address>
+          <a class="site-footer-contact" href="https://www.google.com/maps/search/?api=1&amp;query=Kan+Road%2C+Mingalar+Taung+Nyunt+Township%2C+Yangon%2C+Myanmar" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span data-en="Kan Road, Mingalar Taung Nyunt Township, Yangon, Myanmar." data-mm="ကန်လမ်း၊ မင်္ဂလာတောင်ညွန့်မြို့နယ်၊ ရန်ကုန်မြို့၊ မြန်မာနိုင်ငံ။">Kan Road, Mingalar Taung Nyunt Township, Yangon, Myanmar.</span></a>
+          <a class="site-footer-contact" href="tel:+959262499324"><span class="material-symbols-outlined" aria-hidden="true">call</span><span>+95 9 262 499 324</span></a>
+          <a class="site-footer-contact" href="tel:+959682011170"><span class="material-symbols-outlined" aria-hidden="true">call</span><span>+95 9 682 011 170</span></a>
+          <a class="site-footer-contact" href="mailto:contact@ynzoo.com"><span class="material-symbols-outlined" aria-hidden="true">mail</span><span>contact@ynzoo.com</span></a>
+        </address>
+        <h3 data-en="Opening Hours" data-mm="ဖွင့်ချိန်">Opening Hours</h3>
+        <p class="site-footer-hours" data-en="8 am to 5 pm — Open Daily" data-mm="နံနက် ၈ နာရီမှ ညနေ ၅ နာရီ — နေ့စဉ်ဖွင့်သည်">8 am to 5 pm — Open Daily</p>
+      </section>
+      <nav class="site-footer-column" aria-label="Help and support">
+        <h2 data-en="Help &amp; Support" data-mm="အကူအညီနှင့် ပံ့ပိုးမှု">Help &amp; Support</h2>
+        <a href="index.html#visitorServices"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="Visitor Services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများ">Visitor Services</span></a>
+        <a href="route.html"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="Plan a Route" data-mm="လမ်းကြောင်းစီစဉ်ရန်">Plan a Route</span></a>
+        <a href="mailto:contact@ynzoo.com"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="Contact" data-mm="ဆက်သွယ်ရန်">Contact</span></a>
+      </nav>
+      <nav class="site-footer-column" aria-label="Quick links">
+        <h2 data-en="Quick Links" data-mm="အမြန်လင့်ခ်များ">Quick Links</h2>
+        <a href="index.html#visitorServices"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="Explore Visitor Services" data-mm="ဧည့်သည်ဝန်ဆောင်မှုများ">Explore Visitor Services</span></a>
+        <a href="route.html"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="Expedition Route Finder" data-mm="လမ်းကြောင်းရှာဖွေရေး">Expedition Route Finder</span></a>
+        <a href="index.html#aboutSection"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span data-en="About Us" data-mm="ကျွန်ုပ်တို့အကြောင်း">About Us</span></a>
+      </nav>
+      <nav class="site-footer-column site-footer-places" aria-label="Other zoos and gardens">
+        <h2 data-en="Other Zoos and Gardens" data-mm="အခြားတိရစ္ဆာန်ဥယျာဉ်များ">Other Zoos and Gardens</h2>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Hlawga+Park" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Hlawga Park</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Nay+Pyi+Taw+Zoological+Garden" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Nay Pyi Taw Zoological Garden</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Nay+Pyi+Taw+Safari+Park" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Nay Pyi Taw Safari Park</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Nay+Pyi+Taw+Planetarium" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Nay Pyi Taw Planetarium</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Yadanarbon+Zoological+Garden" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Yadanarbon Zoological Garden</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=National+Kandawgyi+Gardens" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>National Kandawgyi Gardens</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=National+Landmarks+Garden" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>National Landmarks Garden</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Kandawgyi+Hill+Resort" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Kandawgyi Hill Resort</span></a>
+      </nav>
+      <div class="site-footer-bottom">
+        <span class="font-display font-bold">ZooSafari Yangon</span>
+        <p data-en="© Yangon Zoological Gardens. All rights reserved." data-mm="© ရန်ကုန်တိရစ္ဆာန်ဥယျာဉ်။ မူပိုင်ခွင့်အားလုံး ရယူထားသည်။">© Yangon Zoological Gardens. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       ALWAYS-FOREGROUND FLOATING MOMO BUTTON & MESSENGER-STYLE CORNER CHAT
+       ========================================================================= -->
+  <div id="floatingMomoWidget" class="floating-momo-corner fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3 pointer-events-none">
+
+    <!-- Messenger-style Corner Chat Panel -->
+    <div id="momoCornerChatBox" class="hidden pointer-events-auto w-[calc(100vw-2rem)] sm:w-[26rem] max-h-[calc(100dvh-1.5rem)] sm:max-h-[76vh] rounded-3xl bg-surface-container-lowest/98 backdrop-blur-xl border border-outline-variant/70 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-primary text-on-primary flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="assets/aichatbot.jpg" alt="AI Chatbot" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm leading-tight truncate" data-en="AI Zoo Guide" data-mm="AI တိရစ္ဆာန်ဥယျာဉ်လမ်းညွှန်">AI တိရစ္ဆာန်ဥယျာဉ်လမ်းညွှန်</div>
+            <div class="text-[11px] text-primary-fixed/90 truncate" data-en="Here to help in Burmese & English" data-mm="မြန်မာ / အင်္ဂလိပ်ဘာသာဖြင့် ကူညီပေးပါမည်">မြန်မာ / အင်္ဂလိပ်ဘာသာဖြင့် ကူညီပေးပါမည်</div>
+          </div>
+        </div>
+        <button id="closeMomoChatBtn" type="button" aria-label="Close MoMo Chat"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="px-3 py-2 bg-surface-container-low border-b border-outline-variant/30 flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" class="px-2.5 py-1 rounded-full bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-[11px] font-semibold transition-colors cursor-pointer" onclick="sendQuickChat('ငါ ဘာ animal ကြည့်ပြီးပြီလဲ ဘာကျန်သေးလဲ')">ဘာကြည့်ပြီးပြီလဲ</button>
+        <button type="button" class="px-2.5 py-1 rounded-full bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-[11px] font-semibold transition-colors cursor-pointer" onclick="sendQuickChat('What do elephants eat?')">Elephants diet</button>
+        <button type="button" class="px-2.5 py-1 rounded-full bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-[11px] font-semibold transition-colors cursor-pointer" onclick="sendQuickChat('ဘယ်အကောင်တွေက ရှားပါးလဲ။')">ရှားပါးတိရစ္ဆာန်</button>
+      </div>
+
+      <!-- Scrollable message area only -->
+      <div id="chatMessages" class="chat-window flex-1 min-h-[210px] max-h-[42vh] overflow-y-auto p-3.5 bg-surface-container-low/70 flex flex-col gap-2.5"></div>
+
+      <div id="chatCameraPanel" class="hidden px-3 py-2 bg-surface-container-low border-t border-outline-variant/40 shrink-0">
+        <video id="chatCameraVideo" class="w-full max-h-52 rounded-xl object-cover bg-black" autoplay playsinline></video>
+        <canvas id="chatCameraCanvas" class="hidden"></canvas>
+        <div class="flex justify-center gap-2 mt-2">
+          <button id="chatCameraCaptureBtn" type="button" class="px-3 py-1.5 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer">Capture</button>
+          <button id="chatCameraCloseBtn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface text-xs font-bold cursor-pointer">Close</button>
+        </div>
+      </div>
+
+      <div id="chatImagePreview" class="hidden px-3 py-2 bg-surface-container-low border-t border-outline-variant/40 flex items-center gap-2 shrink-0">
+        <img id="chatImagePreviewImg" src="" alt="Selected image preview" class="w-14 h-14 rounded-lg object-cover" />
+        <span id="chatImagePreviewName" class="flex-1 text-xs text-on-surface truncate"></span>
+        <button id="chatImageRemoveBtn" type="button" aria-label="Remove selected image"
+          class="w-8 h-8 rounded-full bg-surface-container text-on-surface flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="p-2.5 bg-surface-container-lowest border-t border-outline-variant/40 flex items-center gap-2 shrink-0">
+        <button id="chatCameraBtn" type="button" aria-label="Open camera"
+          class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-primary-fixed text-primary flex items-center justify-center shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+        </button>
+        <button id="chatImageUploadBtn" type="button" aria-label="Upload image"
+          class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-primary-fixed text-primary flex items-center justify-center shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_photo_alternate</span>
+        </button>
+        <input id="chatImageInput" type="file" accept="image/*" class="hidden" />
+        <input type="text" id="chatInput"
+          data-en-placeholder="Type a message..."
+          data-mm-placeholder="စာရိုက်ပါ..."
+          placeholder="စာရိုက်ပါ... / Type a message..."
+          class="flex-1 px-3.5 py-2 rounded-full bg-surface-container-low border border-outline-variant/50 text-xs sm:text-sm outline-none focus:border-primary" />
+        <button id="chatSendBtn" type="button"
+          class="px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer shrink-0"
+          data-en="Send" data-mm="ပို့မည်">ပို့မည်</button>
+      </div>
+    </div>
+
+    <!-- Floating Animated MoMo Mascot + Button -->
+    <button id="elephantMascotBtn" type="button" aria-label="Chat with AI"
+      class="ai-chat-fab momo-float-fab pointer-events-auto group flex items-center justify-center w-16 h-16 rounded-full bg-primary hover:bg-primary-container text-on-primary border-2 border-primary-fixed shadow-2xl cursor-pointer overflow-hidden">
+      <span class="ai-chat-avatar momo-fab-avatar w-full h-full rounded-full bg-secondary-fixed flex items-center justify-center shrink-0 overflow-hidden">
+        <img src="assets/aichatbot.jpg" alt="AI chatbot" class="w-full h-full object-cover" />
+      </span>
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       DYNAMIC BOTTOM-UP BLUR SHEETS
+       ========================================================================= -->
+  <div id="dynamicBlurBackdrop" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-md transition-opacity duration-300"></div>
+
+  <!-- FULL-SCREEN BLUR MAP SHEET (#mapStageColumn) -->
+  <div id="mapStageColumn" class="dynamic-bottom-sheet map-fullscreen-sheet fixed inset-0 z-50 hidden bg-surface-container-lowest/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="max-w-7xl w-full mx-auto flex-1 min-h-0 flex flex-col p-4 sm:p-6 gap-3 overflow-y-auto">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+          <h2 class="font-display font-bold text-lg sm:text-xl text-primary" data-en="Interactive Wildlife Map" data-mm="တိရစ္ဆာန်ဥယျာဉ် မြေပုံ">Interactive Wildlife Map</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container-low border border-outline-variant/50">
+            <button id="layerSatelliteBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-primary text-on-primary cursor-pointer"><span class="material-symbols-outlined text-[16px] align-middle" aria-hidden="true">satellite_alt</span> Satellite</button>
+            <button id="layerOriginalBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-on-surface hover:bg-surface-container cursor-pointer"><span class="material-symbols-outlined text-[16px] align-middle" aria-hidden="true">map</span> Original</button>
+            <button id="layerCustomBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-on-surface hover:bg-surface-container cursor-pointer"><span class="material-symbols-outlined text-[16px] align-middle" aria-hidden="true">draw</span> Custom Map</button>
+          </div>
+
+          <!-- <button type="button" onclick="closeBottomBlurSheet('mapStageColumn')" class="px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface cursor-pointer">
+            ← <span data-en="Back" data-mm="ပြန်သွားမယ်">Back</span>
+          </button> -->
+          <button type="button" onclick="closeBottomBlurSheet('mapStageColumn')" aria-label="Close Map" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed hover:text-tertiary-container text-on-surface flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative w-full flex-1 min-h-[320px] sm:min-h-[420px] rounded-2xl overflow-hidden bg-surface-container-high border border-outline-variant/50 shrink-0">
+        <div id="zooMap" class="w-full h-full"></div>
+
+        <div id="mapBlurStepNoti" class="hidden absolute inset-x-3 bottom-3 z-[500] rounded-2xl bg-surface-container-lowest/85 backdrop-blur-md border border-white/70 shadow-xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">volume_up</span>
+            <div class="min-w-0">
+              <div id="mapBlurStepTitle" class="text-[11px] font-bold uppercase tracking-wider text-secondary">Step Notification</div>
+              <div id="mapBlurStepText" class="text-xs sm:text-sm font-bold text-primary truncate"></div>
+            </div>
+          </div>
+          <button type="button" onclick="replayCurrentStepVoice()" class="px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-bold shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px] align-middle" aria-hidden="true">volume_up</span> <span data-en="Read Aloud" data-mm="ဖတ်ပြရန်">ဖတ်ပြရန်</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+        <div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-3">
+          <div class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">pets</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold text-primary uppercase tracking-wider block" data-en="Current Location" data-mm="လက်ရှိတည်နေရာ">Current Location</span>
+            <p id="activeMapNoteText" class="text-xs text-on-surface-variant line-clamp-2 mt-0.5"
+              data-en="Ready to plan your walk from North Gate." data-mm="မြောက်ဂိတ်မှ လမ်းလျှောက်ရန် အသင့်ရှိပါသည်။">
+              Ready to plan your walk from North Gate.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-secondary-fixed/50 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold text-secondary uppercase tracking-wider block" data-en="Destination Status" data-mm="သွားမည့်နေရာ အခြေအနေ">Destination Status</span>
+            <p id="arrivalAlertText" class="text-xs text-on-surface line-clamp-2 mt-0.5"
+              data-en="Select a destination to check walking distance." data-mm="လမ်းလျှောက်အကွာအဝေး သိရှိရန် သွားမည့်နေရာ ရွေးချယ်ပါ။">
+              Select a destination to check walking distance.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="routeSummary" class="route-box hidden rounded-2xl bg-surface-container-low border border-outline-variant/50 p-4 sm:p-5 space-y-3 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-bold text-base text-primary" data-en="Route Directions" data-mm="လမ်းညွှန်အဆင့်ဆင့်">Route Directions</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-xs font-bold" data-en="Shortest Path" data-mm="အတိုဆုံးလမ်း">Shortest Path</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-surface-container-lowest">
+            <strong id="routeDist" class="font-display font-bold text-lg text-primary block">0 m</strong>
+            <span data-en="Distance" data-mm="အကွာအဝေး" class="text-xs text-outline">Distance</span>
+          </div>
+          <div class="p-3 rounded-xl bg-surface-container-lowest">
+            <strong id="routeTime" class="font-display font-bold text-lg text-secondary block">0 min</strong>
+            <span data-en="Est. Walk" data-mm="ကြာချိန်" class="text-xs text-outline">Est. Walk</span>
+          </div>
+        </div>
+        <ol id="routeStepsList" class="steps-list space-y-2 text-sm text-on-surface pt-1"></ol>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 0. VISITED HISTORY BLUR SHEET (#historySheet) -->
+  <div id="historySheet" class="dynamic-bottom-sheet fixed inset-x-0 bottom-0 z-50 hidden max-w-3xl mx-auto rounded-t-3xl bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-2xl p-5 sm:p-6 max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3.5 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-primary-fixed text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">history</span>
+        </div>
+        <div>
+          <h2 class="font-display font-bold text-lg text-primary leading-tight" data-en="Visited Animals & Remaining" data-mm="လည်ပတ်ပြီးသော တိရစ္ဆာန်များနှင့် ကျန်ရှိသည်များ">လည်ပတ်ပြီးသော တိရစ္ဆာန်များနှင့် ကျန်ရှိသည်များ</h2>
+          <p class="text-xs text-outline" data-en="Auto-tracked by stay duration, AI scan, QR & activity (resets every 24h)" data-mm="ကြာချိန်၊ AI scan၊ QR တို့ဖြင့် အတည်ပြုမှတ်သားသည် (၂၄ နာရီတစ်ကြိမ် Reset ဖြစ်မည်)">ကြာချိန်၊ AI scan၊ QR တို့ဖြင့် အတည်ပြုမှတ်သားသည် (၂၄ နာရီတစ်ကြိမ် Reset ဖြစ်မည်)</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeBottomBlurSheet('historySheet')" aria-label="Close" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed hover:text-tertiary-container text-on-surface flex items-center justify-center cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div id="historySheetBody" class="space-y-4"></div>
+  </div>
+
+  <!-- 2. KIDS QR SCAN -> VOICE STORY -> QUIZ -> PHOTO ALBUM -> BADGE BLUR SHEET (#kidsQrSheet) -->
+  <div id="kidsQrSheet" class="dynamic-bottom-sheet centered-service-modal fixed inset-x-0 bottom-0 z-50 hidden max-w-3xl mx-auto rounded-t-3xl bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3.5 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="modal-feature-icon mascot-hop w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">pets</span>
+          <span class="modal-feature-badge material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+        </div>
+        <div>
+          <h2 class="font-display font-bold text-lg text-primary leading-tight" data-en="Kids QR Scanner, Voice Story & Album" data-mm="Kids QR Scan၊ အသံပုံပြင် & ဓာတ်ပုံ Album">Kids QR Scan၊ အသံပုံပြင် & ဓာတ်ပုံ Album</h2>
+          <p class="text-xs text-outline" data-en="Scan QR -> Story & animal facts -> Quiz & Badge -> Save a memory photo!" data-mm="QR Scan လုပ် -> အသံပုံပြင်နှင့် တိရစ္ဆာန်အချက်အလက်ကြည့် -> Quiz ဖြေ -> အမှတ်တရဓာတ်ပုံသိမ်း">QR Scan လုပ် -> အသံပုံပြင်နှင့် တိရစ္ဆာန်အချက်အလက်ကြည့် -> Quiz ဖြေ -> အမှတ်တရဓာတ်ပုံသိမ်း</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- <button id="kidsSheetBackBtn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface cursor-pointer">
+          ← <span data-en="Back" data-mm="ပြန်သွားမယ်">Back</span>
+        </button> -->
+        <button type="button" onclick="closeBottomBlurSheet('kidsQrSheet')" aria-label="Close" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed hover:text-tertiary-container text-on-surface flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="kidsQrScanView" class="space-y-4">
+      <div class="rounded-2xl bg-surface-container-low border border-dashed border-primary/40 p-5 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-fixed text-primary text-2xl mx-auto">
+          <span class="material-symbols-outlined text-[30px]">qr_code_scanner</span>
+        </div>
+        <h3 class="font-display font-bold text-base text-primary" data-en="Scan Animal QR Code" data-mm="Animal QR Code ကို Scan ဖတ်ပါ">Animal QR Code ကို Scan ဖတ်ပါ</h3>
+        <p class="text-xs text-on-surface-variant max-w-md mx-auto" data-en="Use your camera to scan a QR tag and open the animal's voice story." data-mm="ကင်မရာဖြင့် QR ကုဒ်ကို Scan ဖတ်ပြီး တိရစ္ဆာန်အသံပုံပြင်ကို ဖွင့်ပါ။">
+          ကင်မရာဖြင့် QR ကုဒ်ကို Scan ဖတ်ပြီး တိရစ္ဆာန်အသံပုံပြင်ကို ဖွင့်ပါ။
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+          <button id="kidsStartQrCamBtn" type="button" class="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm hover:bg-primary-container cursor-pointer">
+            📷 <span data-en="Open QR Camera" data-mm="QR Camera ဖွင့်မည်">QR Camera ဖွင့်မည်</span>
+          </button>
+          <button id="kidsStopQrCamBtn" type="button" class="hidden px-4 py-2 rounded-full bg-tertiary-container text-white text-xs font-bold shadow-sm cursor-pointer">
+            ⏹ <span data-en="Stop Camera" data-mm="ကင်မရာပိတ်မည်">ကင်မရာပိတ်မည်</span>
+          </button>
+        </div>
+
+        <video id="kidsQrVideo" class="hidden w-full max-w-sm mx-auto rounded-xl max-h-52 object-cover bg-black mt-2" autoplay playsinline></video>
+        <p id="kidsQrScanStatus" class="text-xs font-semibold text-secondary"></p>
+      </div>
+
+      <div class="rounded-2xl bg-surface-container-low border border-outline-variant/40 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">📸 <span data-en="My Zoo Memory Album" data-mm="ကလေးငယ် အမှတ်တရ ဓာတ်ပုံ Album">ကလေးငယ် အမှတ်တရ ဓာတ်ပုံ Album</span></span>
+          <span id="kidsAlbumCount" class="text-xs font-bold text-secondary">0 Photos</span>
+        </div>
+        <div id="kidsMemoryAlbumGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </div>
+
+    <div id="kidsLearningStage" class="hidden bg-surface-container-low rounded-2xl p-5 space-y-5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button id="kidsBackToScanBtn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-xs font-bold text-primary hover:bg-primary-fixed cursor-pointer">
+          ← <span data-en="Back to QR Scan" data-mm="QR Scan စာမျက်နှာသို့ ပြန်သွားမယ်">QR Scan စာမျက်နှာသို့ ပြန်သွားမယ်</span>
+        </button>
+        <span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold">
+          🎧 <span data-en="Voice Story & Memory Camera" data-mm="အသံပုံပြင် & ဓာတ်ပုံ Album">အသံပုံပြင် & ဓာတ်ပုံ Album</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div id="kidsMascotEmoji" class="mascot-bounce w-16 h-16 rounded-2xl bg-primary-fixed flex items-center justify-center text-3xl shrink-0">🐘</div>
+        <div class="space-y-2 flex-1">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 id="kidsCharacterName" class="font-display font-bold text-lg text-primary"></h3>
+            <div class="inline-flex items-center gap-1 rounded-full bg-surface-container-lowest border border-outline-variant/50 p-1" role="group" aria-label="Story and quiz language">
+              <button id="kidsQrLangEnBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer" aria-pressed="false">English</button>
+              <button id="kidsQrLangMmBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer" aria-pressed="false">မြန်မာ</button>
+            </div>
+          </div>
+          <p id="kidsStoryScript" class="text-sm text-on-surface leading-relaxed"></p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="ttsPlayBtn" type="button" class="px-4 py-1.5 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer">▶️ <span data-en="Play Voice" data-mm="နားထောင်မယ်">Play Voice</span></button>
+            <button id="ttsPauseBtn" type="button" class="px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold cursor-pointer">⏸️ <span data-en="Pause" data-mm="ခဏရပ်မယ်">Pause</span></button>
+            <button id="ttsReplayBtn" type="button" class="px-4 py-1.5 rounded-full bg-surface-container-lowest text-primary text-xs font-bold border border-outline-variant/50 cursor-pointer">🔁 <span data-en="Replay" data-mm="ပြန်ဖွင့်မယ်">Replay</span></button>
+          </div>
+          <p id="ttsStatus" class="hidden text-xs text-on-surface-variant" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-display font-bold text-base text-secondary" data-en="🌟 Fun Mini Quiz" data-mm="🌟 ပျော်စရာ ဉာဏ်စမ်းမေးခွန်း">🌟 ပျော်စရာ ဉာဏ်စမ်းမေးခွန်း</h3>
+        <p id="kidsQuizQuestion" class="text-sm font-semibold text-on-surface"></p>
+        <div id="kidsQuizOptions" class="flex flex-wrap gap-2"></div>
+        <div id="kidsQuizFeedback" class="text-sm font-bold text-primary" role="status" aria-live="polite"></div>
+      </div>
+
+      <hr class="border-outline-variant/40" />
+
+      <div class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-on-surface">
+            <strong class="text-primary">📸 <span data-en="Memory Photo / Selfie:" data-mm="အမှတ်တရ ဓာတ်ပုံ / Selfie ရိုက်ရန်:">အမှတ်တရ ဓာတ်ပုံ / Selfie ရိုက်ရန်:</span></strong>
+            <span class="text-on-surface-variant" data-en="Snap the animal or take a selfie together into your album!" data-mm="အကောင်လေးကိုဖြစ်ဖြစ်၊ ကိုယ်နဲ့တွဲပြီး Selfie ဖြစ်ဖြစ် ရိုက်ပြီး Album ထဲ သိမ်းပါ။">အကောင်လေးကိုဖြစ်ဖြစ်၊ ကိုယ်နဲ့တွဲပြီး Selfie ဖြစ်ဖြစ် ရိုက်ပြီး Album ထဲ သိမ်းပါ။</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="kidSnapAnimalBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer">🐾 <span data-en="Animal Photo" data-mm="တိရစ္ဆာန်ပုံ">Animal Photo</span></button>
+            <button id="kidSnapSelfieBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold cursor-pointer">🤳 <span data-en="Selfie with Animal" data-mm="Selfie ရိုက်မယ်">Selfie with Animal</span></button>
+          </div>
+        </div>
+        <video id="kidMemoryVideo" class="hidden w-full max-w-xs mx-auto rounded-xl max-h-48 object-cover bg-black" autoplay playsinline></video>
+        <button id="kidCaptureAlbumBtn" type="button" class="hidden mx-auto px-4 py-1.5 rounded-full bg-tertiary-container text-white text-xs font-bold cursor-pointer">📸 <span data-en="Save to Album" data-mm="Album ထဲ သိမ်းမယ်">Save to Album</span></button>
+        <canvas id="kidMemoryCanvas" class="hidden"></canvas>
+      </div>
+    </div>
+
+    <div id="kidsQuizSuccessPanel" class="hidden mt-4 rounded-2xl bg-gradient-to-br from-primary-fixed/70 via-surface-container-lowest to-secondary-fixed/70 border-2 border-primary/30 p-6 text-center space-y-4 badge-pop-in">
+      <div class="relative inline-flex items-center justify-center mx-auto">
+        <div class="badge-spin-glow w-24 h-24 rounded-full bg-secondary-container text-on-secondary-container flex flex-col items-center justify-center shadow-lg border-4 border-white">
+          <span class="text-3xl">🏅</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider">Winner</span>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h3 class="font-display font-extrabold text-xl text-primary" data-en="Awesome! Quiz Completed!" data-mm="🎉 ဝူး! Quiz မှန်ကန်စွာ ဖြေဆိုနိုင်ပါပြီ!">🎉 ဝူး! Quiz မှန်ကန်စွာ ဖြေဆိုနိုင်ပါပြီ!</h3>
+        <p id="kidsBadgeEarnedText" class="text-sm text-on-surface-variant font-medium"></p>
+        <p id="kidsQuizSuccessExplanation" class="text-xs text-primary font-semibold"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="playApplauseSound()" class="px-4 py-2 rounded-full bg-surface-container-lowest text-primary border border-outline-variant/50 text-xs font-bold cursor-pointer">
+          👏 <span data-en="Applaud Again" data-mm="လက်ခုပ်ပြန်တီးမယ်">လက်ခုပ်ပြန်တီးမယ်</span>
+        </button>
+        <button id="kidsSaveAndReturnScanBtn" type="button"
+          class="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-bold shadow-md transition-all cursor-pointer">
+          💾 <span data-en="Save & Back to Scan" data-mm="သိမ်းဆည်းမယ်">သိမ်းဆည်းမယ်</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. AI LENS BLUR SHEET (#aiLensSheet) -->
+  <div id="aiLensSheet" class="dynamic-bottom-sheet centered-service-modal fixed inset-x-0 bottom-0 z-50 hidden max-w-4xl mx-auto rounded-t-3xl bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-2xl p-5 sm:p-6 max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3.5 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="modal-feature-icon w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">photo_camera</span>
+          <span class="modal-feature-badge material-symbols-outlined" aria-hidden="true">center_focus_strong</span>
+        </div>
+        <div>
+          <h2 class="font-display font-bold text-lg text-primary leading-tight" data-en="AI Animal Camera Lens" data-mm="AI တိရစ္ဆာန်ပုံရိပ် ခွဲခြားစနစ်">AI တိရစ္ဆာန်ပုံရိပ် ခွဲခြားစနစ်</h2>
+          <p class="text-xs text-outline" data-en="Upload or capture an animal photo" data-mm="ဓာတ်ပုံတင်ပါ သို့မဟုတ် ကင်မရာဖြင့် ရိုက်ကူးပါ">ဓာတ်ပုံတင်ပါ သို့မဟုတ် ကင်မရာဖြင့် ရိုက်ကူးပါ</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- <button type="button" onclick="closeBottomBlurSheet('aiLensSheet')" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface cursor-pointer">← <span data-en="Back" data-mm="ပြန်သွားမယ်">Back</span></button> -->
+        <button type="button" onclick="closeBottomBlurSheet('aiLensSheet')" aria-label="Close" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed hover:text-tertiary-container text-on-surface flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="visionTab" class="tab-panel active grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-surface-container-low rounded-2xl p-4 space-y-3.5">
+        <input type="file" id="imageFileInput" accept="image/*" class="block w-full text-sm text-on-surface file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-primary-fixed file:text-on-primary-fixed hover:file:bg-primary hover:file:text-on-primary cursor-pointer" />
+        <div class="flex flex-wrap gap-2">
+          <button id="uploadScanBtn" type="button" class="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm hover:bg-primary-container cursor-pointer"><span class="material-symbols-outlined text-[18px] align-middle" aria-hidden="true">image_search</span> <span data-en="Analyze Image" data-mm="ပုံကို စစ်ဆေးမည်">ပုံကို စစ်ဆေးမည်</span></button>
+          <button id="startCamBtn" type="button" class="px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold shadow-sm cursor-pointer"><span class="material-symbols-outlined text-[18px] align-middle" aria-hidden="true">photo_camera</span> <span data-en="Open Camera" data-mm="ကင်မရာဖွင့်မည်">ကင်မရာဖွင့်မည်</span></button>
+          <button id="captureCamBtn" type="button" class="hidden px-4 py-2 rounded-full bg-tertiary-container text-white text-xs font-bold shadow-sm cursor-pointer"><span class="material-symbols-outlined text-[18px] align-middle" aria-hidden="true">photo_camera</span> <span data-en="Capture" data-mm="ဓာတ်ပုံရိုက်မည်">ဓာတ်ပုံရိုက်မည်</span></button>
+        </div>
+        <video id="cameraStream" class="hidden w-full rounded-xl max-h-64 object-cover bg-black" autoplay playsinline></video>
+        <canvas id="cameraCanvas" class="hidden"></canvas>
+        <img id="imagePreview" class="hidden w-full rounded-xl max-h-64 object-cover" alt="Preview" />
+      </div>
+
+      <div class="bg-surface-container-low rounded-2xl p-4 space-y-2.5">
+        <h3 class="font-display font-bold text-base text-primary" data-en="Recognition Result" data-mm="AI ခွဲခြားသိရှိမှု ရလဒ်">AI ခွဲခြားသိရှိမှု ရလဒ်</h3>
+        <div id="visionResultBox" class="p-5 rounded-xl bg-surface-container-lowest text-on-surface-variant text-sm" data-en="No image analyzed yet." data-mm="ပုံရိပ် စစ်ဆေးမှု မရှိသေးပါ။">ပုံရိပ် စစ်ဆေးမှု မရှိသေးပါ။</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. HABITATS BLUR SHEET (#habitatsSheet) -->
+  <div id="habitatsSheet" class="dynamic-bottom-sheet centered-service-modal fixed inset-x-0 bottom-0 z-50 hidden max-w-6xl mx-auto rounded-t-3xl bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-2xl p-5 sm:p-6 max-h-[88vh] overflow-y-auto">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-outline-variant/40 pb-4 mb-5">
+      <div class="flex items-center gap-2.5">
+        <div class="modal-feature-icon w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">pets</span>
+          <span class="modal-feature-badge material-symbols-outlined" aria-hidden="true">eco</span>
+        </div>
+        <div>
+          <h2 class="font-display font-bold text-xl text-primary" data-en="Animal Habitats & Conservation" data-mm="တိရစ္ဆာန် နေထိုင်ရာဒေသနှင့် အချက်အလက်များ">တိရစ္ဆာန် နေထိုင်ရာဒေသနှင့် အချက်အလက်များ</h2>
+          <p class="text-xs text-on-surface-variant" data-en="Explore habitats, diets, and route straight to enclosures." data-mm="နေထိုင်ရာ၊ အစားအစာနှင့် လမ်းညွှန်များကို ကြည့်ရှုနိုင်ပါသည်။">နေထိုင်ရာ၊ အစားအစာနှင့် လမ်းညွှန်များကို ကြည့်ရှုနိုင်ပါသည်။</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="animalSearchInput"
+          data-en-placeholder="Search animal..."
+          data-mm-placeholder="တိရစ္ဆာန် ရှာရန်..."
+          placeholder="Search animal..."
+          class="px-3.5 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs sm:text-sm outline-none focus:border-primary" />
+        <select id="zoneFilterSelect" class="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs sm:text-sm outline-none focus:border-primary">
+          <option value="ALL">All Zones</option>
+        </select>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/50 cursor-pointer text-xs sm:text-sm">
+          <input type="checkbox" id="rareFilterCheck" class="w-4 h-4 accent-primary rounded" />
+          <span data-en="Rare Only" data-mm="ရှားပါးသာ">ရှားပါးသာ</span>
+        </label>
+        <!-- <button type="button" onclick="closeBottomBlurSheet('habitatsSheet')" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface cursor-pointer">← <span data-en="Back" data-mm="ပြန်သွားမယ်">Back</span></button> -->
+        <button type="button" onclick="closeBottomBlurSheet('habitatsSheet')" aria-label="Close" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-tertiary-fixed hover:text-tertiary-container text-on-surface flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="animalsTab" class="tab-panel active">
+      <div id="animalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
